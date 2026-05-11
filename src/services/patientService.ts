@@ -454,6 +454,29 @@ async function assignEmployeesToPatient(
   }
 }
 
+async function addEmployeeToRecordAccess(
+  patientId: EntityId,
+  recordId: string,
+  employeeId: EntityId,
+  actor: User,
+) {
+  await apiService.post<void>(
+    "/patients/employees",
+    {
+      empId: String(employeeId),
+      patientId: String(patientId),
+    },
+  );
+
+  const refreshed = await fetchPatientByTrn(String(patientId), actor, recordId).catch(() => undefined);
+  if (refreshed) {
+    await cachePatientSnapshot(refreshed);
+    return refreshed;
+  }
+
+  throw new Error("Employee was added to the record, but the patient data could not be refreshed.");
+}
+
 async function updateAssignedMedicalRecord(
   patientId: EntityId,
   draft: PatientDraft,
@@ -730,4 +753,13 @@ export async function assignPatient(
 
     throw error;
   }
+}
+
+export async function grantRecordAccess(
+  patientId: EntityId,
+  recordId: string,
+  employeeId: EntityId,
+  actor: User,
+): Promise<Patient> {
+  return addEmployeeToRecordAccess(patientId, recordId, employeeId, actor);
 }

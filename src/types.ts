@@ -1,5 +1,5 @@
 export type EntityId = number | string;
-export type UserRole = "admin" | "doctor" | "nurse";
+export type UserRole = "admin" | "doctor" | "nurse" | "receptionist";
 
 export interface User {
   id: EntityId;

@@ -20,6 +20,9 @@ function normalizeRole(role: string | null | undefined): UserRole {
   if (lowered.includes("nurse")) {
     return "nurse";
   }
+  if (lowered.includes("reception")) {
+    return "receptionist";
+  }
   return "doctor";
 }
 

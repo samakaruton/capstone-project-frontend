@@ -3,6 +3,7 @@ import {
   assignPatient,
   createPatient,
   fetchPatients,
+  grantRecordAccess,
   updatePatient,
 } from "../services/patientService";
 import type { EntityId, Patient, PatientDraft, Session, User } from "../types";
@@ -124,6 +125,24 @@ export function usePatients(user: User | null, session: Session | null) {
     }
   }
 
+  async function addEmployeeAccess(patientId: EntityId, recordId: string, employeeId: EntityId) {
+    if (!user) {
+      throw new Error("No signed-in user.");
+    }
+
+    try {
+      setError("");
+      const updated = await grantRecordAccess(patientId, recordId, employeeId, user);
+      setPatients((current) =>
+        current.map((patient) => (patient.trn === String(patientId) ? updated : patient)),
+      );
+      return updated;
+    } catch (accessError) {
+      setError(accessError instanceof Error ? accessError.message : "Unable to add employee to record.");
+      throw accessError;
+    }
+  }
+
   return {
     patients,
     loading,
@@ -131,5 +150,6 @@ export function usePatients(user: User | null, session: Session | null) {
     reload: loadPatients,
     reassignPatient,
     savePatient,
+    addEmployeeAccess,
   };
 }

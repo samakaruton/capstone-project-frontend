@@ -18,8 +18,10 @@ interface PatientFormProps {
   patient: Patient | null;
   doctors: DoctorOption[];
   nurses: NurseOption[];
+  assignableEmployees: User[];
   onCancel: () => void;
   onSave: (draft: PatientDraft, patientId?: EntityId) => Promise<void> | void;
+  onAddEmployeeAccess: (patientId: EntityId, recordId: string, employeeId: EntityId) => Promise<void> | void;
 }
 
 const emptyDraft: PatientDraft = {
@@ -48,17 +50,21 @@ export function PatientForm({
   patient,
   doctors,
   nurses,
+  assignableEmployees,
   onCancel,
   onSave,
+  onAddEmployeeAccess,
 }: PatientFormProps) {
   const [draft, setDraft] = useState<PatientDraft>(emptyDraft);
   const [contactsInput, setContactsInput] = useState("");
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState("");
 
   useEffect(() => {
     if (patient) {
       const mappedDraft = mapDraftFromPatient(patient);
       setDraft(mappedDraft);
       setContactsInput(mappedDraft.contacts.join(", "));
+      setSelectedEmployeeId("");
       return;
     }
 
@@ -80,6 +86,7 @@ export function PatientForm({
       assignedNurseNames: currentUser.role === "nurse" ? [currentUser.fullName] : [],
     });
     setContactsInput("");
+    setSelectedEmployeeId("");
   }, [
     currentUser.assignedDoctorId,
     currentUser.assignedDoctorName,
@@ -96,6 +103,9 @@ export function PatientForm({
 
   const visibleNurses = nurses.filter(
     (nurse) => String(nurse.assignedDoctorId ?? "") === String(draft.assignedDoctorId ?? ""),
+  );
+  const recordAccessOptions = assignableEmployees.filter(
+    (employee) => String(employee.id) !== String(currentUser.id),
   );
 
   return (
@@ -336,6 +346,36 @@ export function PatientForm({
             {patient ? "Save changes" : "Create patient"}
           </button>
         </div>
+
+        {patient && currentUser.role === "doctor" && patient.recordId ? (
+          <>
+            <label className="stack">
+              <span>Add employee to record</span>
+              <select
+                value={selectedEmployeeId}
+                onChange={(event) => setSelectedEmployeeId(event.target.value)}
+              >
+                <option value="">Select employee</option>
+                {recordAccessOptions.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.fullName} ({employee.role})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="form-actions">
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={!selectedEmployeeId}
+                onClick={() => void onAddEmployeeAccess(patient.trn, patient.recordId!, selectedEmployeeId)}
+              >
+                Add employee access
+              </button>
+            </div>
+          </>
+        ) : null}
       </form>
     </section>
   );

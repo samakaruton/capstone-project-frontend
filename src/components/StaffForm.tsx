@@ -94,6 +94,7 @@ export function StaffForm({ doctors, onSave }: StaffFormProps) {
             <option value="doctor">Doctor</option>
             <option value="admin">Hospital Administrator</option>
             <option value="nurse">Nurse</option>
+            <option value="receptionist">Receptionist</option>
           </select>
         </label>
 

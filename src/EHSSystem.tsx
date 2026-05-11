@@ -31,6 +31,10 @@ export default function EHSSystem() {
     await staff.addStaff(draft);
   }
 
+  async function handleAddEmployeeAccess(patientId: EntityId, recordId: string, employeeId: EntityId) {
+    await patients.addEmployeeAccess(patientId, recordId, employeeId);
+  }
+
   if (!auth.user) {
     return (
       <main className="app-shell auth-shell">
@@ -84,11 +88,13 @@ export default function EHSSystem() {
             fullName: nurse.fullName,
             assignedDoctorId: nurse.assignedDoctorId,
           }))}
+          assignableEmployees={staff.staff}
           onCancel={() => {
             setEditingPatient(null);
             setShowForm(false);
           }}
           onSave={handleSavePatient}
+          onAddEmployeeAccess={handleAddEmployeeAccess}
         />
       ) : (
         <PatientTable

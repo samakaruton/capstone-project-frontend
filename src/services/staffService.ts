@@ -59,10 +59,10 @@ function buildScopedFallbackStaff(session: Session, fallbackStaff: User[]) {
   const self = fallbackStaff.find((candidate) => String(candidate.id) === String(session.user.id)) ?? session.user;
 
   if (session.user.role === "doctor") {
-    return [self, ...fallbackStaff.filter(
-      (candidate) =>
-        candidate.role === "nurse" && String(candidate.assignedDoctorId ?? "") === String(session.user.id),
-    )];
+    return [
+      self,
+      ...fallbackStaff.filter((candidate) => String(candidate.id) !== String(session.user.id)),
+    ];
   }
 
   if (session.user.role === "nurse") {
